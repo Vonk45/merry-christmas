@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Merry Christmas, my love</title>
-<meta name="claude:search" content="An interactive Christmas gift-unboxing page with a live countdown to Christmas, a heart picture that drops mistletoe when tapped, that opens with pink curtains parting and the characters saying hello. Tap a wrapped present under the tree to bring it up big, then tap it a few times to shake it open and reveal a sweet love note, then it disappears. A brown kitty in a pink gingham bow and dress and a pink hooded bunny sway, hop, cheer and talk when tapped beside the tree inside a cozy pink living room at night, drawn as an isometric cutaway. Like a digital advent calendar or a virtual present to unwrap.">
+<meta name="claude:search" content="An interactive Christmas gift-unboxing page with a live countdown to Christmas, a heart picture that drops mistletoe when tapped, a tree star and night-sky window that share sweet lines, that opens with pink curtains parting and the characters saying hello. Tap a wrapped present under the tree to bring it up big, then tap it a few times to shake it open and reveal a sweet love note, then it disappears. A brown kitty in a pink gingham bow and dress and a pink hooded bunny sway, hop, cheer and talk when tapped beside the tree inside a cozy pink living room at night, drawn as an isometric cutaway. Like a digital advent calendar or a virtual present to unwrap.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -71,10 +71,13 @@ h1{position:relative;z-index:2;font:400 clamp(32px,9vw,52px)/1.05 Pacifico,cursi
 .idle-b{animation:hop 3.8s ease-in-out infinite}
 @keyframes hop{0%,58%,100%{transform:none}64%{transform:scale(1.06,.92)}72%{transform:translateY(-14px) scale(.96,1.05)}80%{transform:scale(1.05,.94)}86%{transform:none}}
 .scene{position:relative}
-.bubble{position:absolute;z-index:5;transform:translate(-50%,-100%) scale(.6);opacity:0;pointer-events:none;background:#fff8f4;color:#7d1631;font:600 15px Fredoka,sans-serif;padding:8px 14px;border-radius:16px;white-space:nowrap;box-shadow:0 6px 16px rgba(0,0,0,.25);transition:opacity .25s,transform .3s cubic-bezier(.3,1.6,.5,1)}
+.bubble{position:absolute;z-index:5;transform:translate(-50%,-100%) scale(.6);opacity:0;pointer-events:none;background:#fff8f4;color:#7d1631;font:600 15px Fredoka,sans-serif;padding:8px 14px;border-radius:16px;width:max-content;max-width:min(78vw,280px);text-align:center;line-height:1.3;box-shadow:0 6px 16px rgba(0,0,0,.25);transition:opacity .25s,transform .3s cubic-bezier(.3,1.6,.5,1)}
 .bubble::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff8f4}
 .bubble.on{opacity:1;transform:translate(-50%,-100%) scale(1)}
 .shoot{animation:shoot 7s ease-in infinite;opacity:0}
+.tap{cursor:pointer;outline:none}
+.tap:focus-visible{stroke:#ffcf5a;stroke-width:2}
+@keyframes shootNow{0%{transform:none;opacity:0}10%{opacity:1}100%{transform:translate(-58px,58px);opacity:0}}
 @keyframes shoot{0%,62%{transform:translate(0,0);opacity:0}65%{opacity:1}80%{transform:translate(-58px,58px);opacity:0}100%{opacity:0}}
 .curtains{position:fixed;inset:0;z-index:40;display:flex;cursor:pointer;background:transparent}
 .cur{flex:1;height:100%;background:repeating-linear-gradient(90deg,#f77ba6 0 14px,#ff9cc0 22px,#e8608f 34px,#f77ba6 40px);box-shadow:inset 0 -30px 60px rgba(90,20,50,.35);transition:transform 1.6s cubic-bezier(.6,0,.3,1);position:relative}
@@ -97,7 +100,9 @@ h1{position:relative;z-index:2;font:400 clamp(32px,9vw,52px)/1.05 Pacifico,cursi
 .cd span{display:block;font:500 13px Fredoka,sans-serif;opacity:.85}
 .cdl{position:relative;z-index:2;margin:4px 0 0;font-size:14px;opacity:.85}
 .cd.xmas{display:none}
-#room > ellipse,#room > polygon{pointer-events:none}
+#room *{pointer-events:none}
+#room .gift *,#room #pic *{pointer-events:visiblePainted}
+#room .char ellipse,#room .tap{pointer-events:all}
 .pic{cursor:pointer;outline:none}
 .pic .picheart{animation:beat 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes beat{0%,100%{transform:scale(.9)}15%{transform:scale(1.15)}30%{transform:scale(.95)}45%{transform:scale(1.08)}}
@@ -385,7 +390,7 @@ let bt = 0;
 const say = (el, text, ms = 1800) => {
   const r = el.getBoundingClientRect(), s = scene.getBoundingClientRect();
   bubble.textContent = text;
-  bubble.style.left = Math.min(Math.max(r.left + r.width / 2 - s.left, 70), s.width - 70) + "px";
+  const w = bubble.offsetWidth / 2 + 8; bubble.style.left = Math.min(Math.max(r.left + r.width / 2 - s.left, w), s.width - w) + "px";
   bubble.style.top = (r.top - s.top + 4) + "px";
   bubble.classList.add("on"); clearTimeout(bt); bt = setTimeout(() => bubble.classList.remove("on"), ms);
 };
@@ -474,7 +479,7 @@ const tierPath = ({ yb, yt, rb, rt }) => {
 };
 tree.innerHTML = `<rect x="-8" y="-26" width="16" height="26" rx="3" fill="#8a4b2a" stroke="#5a2412" stroke-width="1.5"/>` +
   tiers.map(t => `<path d="${tierPath(t)}" fill="url(#tg)" stroke="#145a33" stroke-width="1.6" stroke-linejoin="round"/><g class="dyn"></g>`).join("") +
-  `<circle cx="0" cy="-190" r="34" fill="url(#sglow)"/><g id="tstar" transform="translate(0 -194)"></g>`;
+  `<circle cx="0" cy="-190" r="34" fill="url(#sglow)"/><g id="tstar" transform="translate(0 -194)"></g><circle id="starhit" class="tap" cx="0" cy="-194" r="30" fill="none" pointer-events="all" role="button" tabindex="0" aria-label="Star on the tree"/>`;
 const dyns = [...tree.querySelectorAll(".dyn")], tstar = document.getElementById("tstar");
 let rot = 0, lastT = 0;
 const at = (t, a, f, k = 1) => { const r = (t.rb + (t.rt - t.rb) * f) * k, c = Math.cos(a + rot);
@@ -519,7 +524,7 @@ const drawTree = () => {
     dyns[ti].innerHTML = items.map(i => i[1]).join("");
   });
   const c = Math.cos(rot * 1.5);
-  drawStar(rot * 1.5);
+  drawStar(rot * 1.5 + (window.starExtra || 0));
 };
 const spinTree = t => { if (t - lastT > 33) { rot += (t - lastT) / 16000 * 6.283; lastT = t; drawTree(); } requestAnimationFrame(spinTree); };
 drawTree();
@@ -527,7 +532,7 @@ if (!still) requestAnimationFrame(t => { lastT = t; requestAnimationFrame(spinTr
 
 // curtain intro + greeting
 const GREET = [["kit", "Hi Jocelyn!"], ["bun", "Merry Christmas, Jocelyn!"], ["kit", "You look so pretty today!"],
-  ["bun", "Your smile lights up the whole room!"], ["kit", "You're the sweetest girl ever!"], ["bun", "These presents are all for you!"]];
+  ["bun", "Your smile lights up the whole room!"], ["kit", "You're the sweetest girl ever!"], ["bun", "These presents are all for you!"], ["kit", "Psst... try tapping the star and the window too!"]];
 const curtains = $("curtains"), invite = $("invite");
 const greet = () => {
   GREET.forEach(([who, text], k) => setTimeout(() => {
@@ -595,6 +600,38 @@ invite.focus({ preventScroll: true });
     const step = now => { const p = Math.min(1, (now - t0) / D), e = p < .5 ? 2 * p * p : 1 - (-2 * p + 2) ** 2 / 2; draw(e); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   };
+}
+
+// tappable star and night sky
+{
+  const STAR = ["You're the brightest star in my sky.", "I wished on a star and got you.", "You light up my whole world.",
+    "Every star is a little jealous of your shine.", "You're my North Star. You always guide me home."];
+  const SKY = ["Even miles apart, we're under the same sky.", "I'll look at the same moon tonight and think of you.",
+    "Every shooting star, I wish for more time with you.", "Goodnight moon, goodnight Jocelyn ♥", "The night is pretty, but not as pretty as you."];
+  const n = { star: 0, sky: 0 };
+  const hit = document.getElementById("starhit"), room = document.getElementById("room");
+  const wp = document.querySelector("#win polygon").getAttribute("points");
+  const sky = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+  sky.setAttribute("points", wp); sky.setAttribute("fill", "none"); sky.setAttribute("pointer-events", "all");
+  sky.setAttribute("class", "tap"); sky.setAttribute("role", "button"); sky.setAttribute("tabindex", "0"); sky.setAttribute("aria-label", "Night sky in the window");
+  room.insertBefore(sky, document.getElementById("kit"));
+  const spin = () => { if (still) return; const t0 = performance.now();
+    const go = now => { const p = Math.min(1, (now - t0) / 1100); window.starExtra = (1 - (1 - p) ** 3) * Math.PI * 4; if (p < 1) requestAnimationFrame(go); else window.starExtra = 0; };
+    requestAnimationFrame(go); };
+  const tapStar = () => {
+    spin(); const r = hit.getBoundingClientRect(); burst(30, r.left + r.width / 2, r.top + r.height / 2, 4);
+    say(hit, STAR[n.star++ % STAR.length], 2600);
+  };
+  const tapSky = () => {
+    const sh = document.querySelector(".shoot");
+    if (sh && !still) { sh.style.animation = "none"; void sh.getBoundingClientRect(); sh.style.animation = "shootNow 1.3s ease-in 1";
+      setTimeout(() => { sh.style.animation = ""; }, 1350); }
+    say(sky, SKY[n.sky++ % SKY.length], 2800);
+  };
+  for (const [el, fn] of [[hit, tapStar], [sky, tapSky]]) {
+    el.addEventListener("click", fn);
+    el.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fn(); } });
+  }
 }
 
 // heart picture -> mistletoe
