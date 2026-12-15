@@ -532,7 +532,7 @@ if (!still) requestAnimationFrame(t => { lastT = t; requestAnimationFrame(spinTr
 
 // curtain intro + greeting
 const GREET = [["kit", "Hi Jocelyn!"], ["bun", "Merry Christmas, Jocelyn!"], ["kit", "You look so pretty today!"],
-  ["bun", "Your smile lights up the whole room!"], ["kit", "You're the sweetest girl ever!"], ["bun", "These presents are all for you!"], ["kit", "Psst... try tapping the star and the window too!"]];
+  ["bun", "Your smile lights up the whole room!"], ["kit", "You're the sweetest girl ever!"], ["bun", "These presents are all for you!"], ["kit", "Psst... try tapping the star and the window too!"], ["bun", "And tap the heart picture on the wall for a surprise ♥"]];
 const curtains = $("curtains"), invite = $("invite");
 const greet = () => {
   GREET.forEach(([who, text], k) => setTimeout(() => {
